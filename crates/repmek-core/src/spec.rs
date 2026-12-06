@@ -183,12 +183,14 @@ mod tests {
         assert_eq!(spec.modules[0].base, 50 * 128);
         assert_eq!(spec.modules[7].base, 61 * 128);
         assert_eq!(spec.effect_types.len(), 95);
-        // Generic Gain, module A Mix, Main Output Volume.
-        for address in [10 * 128 + 4, 50 * 128 + 4, 127 * 128] {
+        // Generic Gain, module A Mix, Main Output Volume, and the cabinet
+        // resonance parameters added in revision 14.1.
+        for address in [10 * 128 + 4, 50 * 128 + 4, 127 * 128, 12 * 128 + 11, 12 * 128 + 12] {
             assert!(spec.parameter(address).is_some(), "{address}");
         }
         // Not listed: module A numbers 1 and 2, page 13, and the looper page left out of the table.
-        for address in [50 * 128 + 1, 50 * 128 + 2, 13 * 128, 125 * 128 + 88] {
+        // A unit marker without a parameter (Fixed Transpose at page 5, number 0) is not writable either.
+        for address in [50 * 128 + 1, 50 * 128 + 2, 13 * 128, 125 * 128 + 88, 5 * 128] {
             assert!(spec.parameter(address).is_none(), "{address}");
         }
     }
@@ -207,6 +209,12 @@ mod tests {
         assert!(spec.validate(4 * 128 + 4, 28).is_ok());
         assert!(spec.validate(4 * 128 + 4, 27).is_err());
         assert!(spec.validate(4 * 128 + 4, 101).is_err());
+        // "Key range 0 - 11" and the voice intervals "range 42 - 95".
+        assert!(spec.validate(50 * 128 + 64, 11).is_ok());
+        assert!(spec.validate(50 * 128 + 64, 12).is_err());
+        assert!(spec.validate(50 * 128 + 62, 42).is_ok());
+        assert!(spec.validate(50 * 128 + 62, 41).is_err());
+        assert!(spec.validate(50 * 128 + 92, 96).is_err());
         // Effect types accept only the listed values: 5 is absent between 4 and 6.
         assert!(spec.validate(50 * 128, 4).is_ok());
         assert!(spec.validate(50 * 128, 5).is_err());

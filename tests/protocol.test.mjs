@@ -1,4 +1,4 @@
-// Expected bytes are the worked examples in the KEMPER PROFILER MIDI Parameter Documentation 13.
+// Expected bytes are the worked examples in the KEMPER PROFILER MIDI Parameter Documentation 14.1.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cc, nrpn, split14, join14, request, requestAddress, renderRequest, selectSlot, parseSysex } from '../app/protocol.js';

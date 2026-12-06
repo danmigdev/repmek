@@ -11,6 +11,10 @@ test('The table holds one entry per documented address and nothing else',()=>{
   assert.equal(byKey.get('n:1284').label,'Generic Gain');
   assert.equal(byKey.get(`n:${50*128+4}`).label,'Mix');
   assert.equal(byKey.get(`n:${60*128+53}`).label,'Ducking');
+  // Added in revision 14.1.
+  assert.equal(byKey.get(`n:${12*128+11}`).label,'Resonance Frequency');
+  assert.equal(byKey.get(`n:${12*128+12}`).label,'Resonance Intensity');
+  assert.equal(spec.source.title,'KEMPER PROFILER MIDI Parameter Documentation 14.1');
   // Addresses outside the document are unknown.
   for(const key of ['n:517','n:1664','n:16128',`n:${50*128+1}`,'s:1'])assert.equal(byKey.has(key),false,key);
 });
@@ -20,6 +24,10 @@ test('Ranges come only from statements in the document',()=>{
   assert.deepEqual([p(`n:${50*128+12}`).min,p(`n:${50*128+12}`).max],[0,5]);
   assert.deepEqual([p(`n:${50*128+3}`).min,p(`n:${50*128+3}`).max],[0,1]);
   assert.deepEqual([p('n:1284').min,p('n:1284').max,p('n:1284').ranged],[0,16383,false]);
+  // Ranges stated since revision 14.1: voice intervals 42-95 and key 0-11.
+  for(const n of [62,63,91,92])assert.deepEqual([p(`n:${50*128+n}`).min,p(`n:${50*128+n}`).max],[42,95],String(n));
+  assert.deepEqual([p(`n:${50*128+64}`).min,p(`n:${50*128+64}`).max],[0,11]);
+  assert(!allowedValue(p(`n:${50*128+64}`),12));
   assert(allowedValue(p('n:516'),28));assert(!allowedValue(p('n:516'),27));
   assert(!allowedValue(p('n:1284'),16384));assert(!allowedValue(p('n:1284'),1.5));
   const type=effectTypeControl('A');
@@ -57,6 +65,17 @@ test('Name matching orders alternatives without hiding or renaming an address',(
 test('Models differ only in how many banks of five slots they hold',()=>{
   assert.deepEqual(deviceModels.map(m=>[m.id,m.banks,m.unit]),[['profiler',125,'Performance'],['player3',125,'Bank'],['player',10,'Bank']]);
   assert.equal(deviceModel('player').banks,10);assert.equal(deviceModel('unknown').id,'profiler');
+});
+test('Parameter units are documented addresses on their page',()=>{
+  for(const g of spec.groups){
+    assert(g.units.length>0,g.id);
+    for(const u of g.units)assert(Number.isInteger(u.n)&&u.n>=0&&u.n<128&&u.label,`${g.id} ${u.n}`);
+    assert.equal(new Set(g.units.map(u=>u.n)).size,g.units.length,g.id);
+  }
+  // A unit can start at a parameter or at a marker address that carries no parameter.
+  const fixed=spec.groups.find(g=>g.id==='FIXED');
+  assert(fixed.units.some(u=>u.n===0)&&!fixed.parameters.some(p=>p.n===0));
+  assert.deepEqual(spec.moduleUnits.map(u=>u.n),[0]);
 });
 test('Group controls and the demo state stay inside the table',()=>{
   assert.deepEqual(groupControls('EQ').map(p=>p.label),['Bass','Middle','Treble','Presence','Position: Pre/Post']);

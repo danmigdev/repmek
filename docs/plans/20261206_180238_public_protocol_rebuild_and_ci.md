@@ -63,6 +63,10 @@ README as this project's own choice. The rule is recorded in `AGENTS.md`.
 - [x] Android release signing key created (kept outside the repository) and
       stored as repository secrets; a signed APK was produced by the workflow.
 - [x] Licence: PolyForm Noncommercial 1.0.0.
+- [x] Parameter table updated to revision 14.1 (May 2026) for version 0.4.0:
+      two cabinet parameters added, ranges for interval and key parameters,
+      changed module names, and parameter-unit markers. Cross-checked against
+      the document text.
 - [ ] Read-only hardware check with the rebuilt core, recorded in the README
       (no device was connected when this was attempted on 2026-12-06).
 

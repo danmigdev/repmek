@@ -8,7 +8,7 @@ Independent project, not affiliated with Kemper. KEMPER and PROFILER are tradema
 
 ## Status
 
-Version 0.3.0 is a rewrite on the public MIDI protocol.
+Version 0.3 was a rewrite on the public MIDI protocol. Version 0.4 follows revision 14.1 of the MIDI document.
 
 | Area | Status |
 | --- | --- |
@@ -22,7 +22,7 @@ If you own another PROFILER model, see [Testing on your hardware](#testing-on-yo
 
 ## Features
 
-- **Editor** for 98 documented parameters across rig settings, fixed effects, input, amplifier, amplifier equalizer, cabinet and global settings, and 102 documented addresses in each of the eight effect modules.
+- **Editor** for 100 documented parameters across rig settings, fixed effects, input, amplifier, amplifier equalizer, cabinet and global settings, and 102 documented addresses in each of the eight effect modules.
 - **Effect modules**: choose any of the 95 documented effect types. Each module address shows every name the document gives it; names that match the selected effect are listed first, and a filter narrows the view to those. The document does not say which addresses each effect type uses, so nothing is hidden by default.
 - **Display text from the PROFILER**: the document gives no units, so Repmek asks the device for the text it shows for a value (the documented render request). Until an answer arrives, the 14-bit MIDI value is shown. This can be turned off under Connection.
 - **Guarded edits**: an edit is sent only for a documented address and value, only when the value on screen is still the device's fresh value, and for module parameters only while the effect type is unchanged. Each edit is read back. The Rust backend repeats these checks.
@@ -93,7 +93,7 @@ Changes go through a branch and a pull request, and are merged only when the tes
 
 | Source | Used for |
 | --- | --- |
-| *KEMPER PROFILER MIDI Parameter Documentation 13* (Rev. June 2025), Kemper GmbH, from Kemper's download page | Every address, parameter name, stated range, effect type and tag; the CC, NRPN and SysEx message formats; 125 Performances of five Slots |
+| *KEMPER PROFILER MIDI Parameter Documentation 14.1* (Rev. May 2026), Kemper GmbH, from Kemper's download page | Every address, parameter name, stated range, effect type and tag; the CC, NRPN and SysEx message formats; 125 Performances of five Slots |
 | Kemper FAQ, "Which features are included in the PROFILER Player upgrades?" and "How to transfer Rigs…" (kemper-amps.com/faqs) | 10 banks on a Player below Level III, 125 at Level III |
 | Kemper support forum, thread 64988, staff post of 22 December 2024 | Loading all 625 Slots with Bank Select LSB and a Program Change |
 | Kemper support forum, thread 66332, staff post of 28 July 2025 | Program Changes never trigger Morphing |
@@ -105,7 +105,7 @@ Three things in the code are choices made by this project rather than statements
 - Slots are numbered linearly, five per bank and 128 programs per Bank Select value. Kemper's posts name the mechanism but not the numbering.
 - Matching parameter names to effect types is done by shared words, for ordering and filtering only.
 
-Pages 118 (user scales) and 125 (looper and freeze) of the document are not included yet.
+Pages 118 (user scales) and 125 (looper and freeze) of the document are not included yet. The table records where the document marks the start of each parameter unit, but the app still reads parameters one at a time rather than with multi parameter requests.
 
 ## Testing on your hardware
 
@@ -124,7 +124,7 @@ A parameter being in the table does not mean it was tried on a device. Each row 
 
 | Date | Model and OS version | Host | What was checked | Result |
 | --- | --- | --- | --- | --- |
-| | | | _No check has been recorded for version 0.3.0 yet._ | |
+| | | | _No check has been recorded yet._ | |
 
 ## Limits
 
