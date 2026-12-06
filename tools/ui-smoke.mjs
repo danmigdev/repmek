@@ -66,6 +66,7 @@ try {
     assert.equal(await page.textContent('[data-testid=rig-name]'), 'Midnight bloom');
     assert.equal(await page.textContent('[data-testid=status]'), 'Demo mode');
     assert.equal(await page.evaluate(() => window.__fake.sent.length), 0);
+    assert.match(await page.textContent('[data-testid=version]'), /^\d+\.\d+\.\d+$/);
   });
   await step('a module lists every documented address and filters by name', async () => {
     await page.locator('.effect-select').first().click();
@@ -102,7 +103,7 @@ try {
   });
   await step('every block opens with controls', async () => {
     await page.locator('button[aria-label="Open Amplifier block"]').click();
-    for (const [label, count] of [['CAB', 8], ['Input', 3], ['Fixed FX', 20], ['Rig', 14], ['Output', 32], ['AMP', 21]]) {
+    for (const [label, count] of [['CAB', 10], ['Input', 3], ['Fixed FX', 20], ['Rig', 14], ['Output', 32], ['AMP', 21]]) {
       await page.locator('.segmented button', { hasText: new RegExp(`^${label}$`) }).click();
       assert.equal(await cells().count(), count, label);
     }

@@ -1,5 +1,5 @@
 //! MIDI messages for the KEMPER PROFILER, written from the public
-//! "KEMPER PROFILER MIDI Parameter Documentation 13" (Rev. June 2025).
+//! "KEMPER PROFILER MIDI Parameter Documentation 14.1" (Rev. May 2026).
 //!
 //! The SysEx header table gives product type 0x00 while every worked example
 //! uses 0x02. Both are accepted on input; the outgoing value is a setting.

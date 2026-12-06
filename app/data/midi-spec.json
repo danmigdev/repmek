@@ -1,14 +1,15 @@
 {
   "schema": 1,
   "source": {
-    "title": "KEMPER PROFILER MIDI Parameter Documentation 13",
-    "revision": "Rev. June 2025",
+    "title": "KEMPER PROFILER MIDI Parameter Documentation 14.1",
+    "revision": "Rev. May 2026",
     "publisher": "Kemper GmbH",
     "scope": "Address pages 4, 5, 9, 10, 11, 12, 50-61 and 127, Appendix B (effect types) and Appendix C (tags). Pages 118 (user scales) and 125 (looper, freeze) are not included.",
     "rules": [
       "Addresses and names are transcribed from the parameter list. Nothing here comes from any other source.",
       "\"switch\" is set only where the document names the parameter On/Off or Enable; the document defines switches as 0 = off, 1 = on.",
       "\"min\" and \"max\" are set only where the document states a value range. Every other parameter uses the full 14-bit range 0-16383.",
+      "\"units\" lists the addresses the document marks as the start of a parameter unit, which is what a multi parameter request has to address.",
       "The document does not state units or display scales. Displayed text is requested from the device with the documented render request."
     ]
   },
@@ -25,6 +26,17 @@
   "groups": [
     {
       "id": "RIG", "label": "Rig settings", "page": 4, "scope": "rig",
+      "units": [
+        { "n": 0, "label": "Tempo bpm" },
+        { "n": 1, "label": "Rig Volume" },
+        { "n": 2, "label": "Tempo Enable" },
+        { "n": 3, "label": "Panorama, Transpose Pitch" },
+        { "n": 64, "label": "Stomps Section On/Off" },
+        { "n": 65, "label": "Stack Section On/Off" },
+        { "n": 66, "label": "Effects Section On/Off" },
+        { "n": 68, "label": "Volume Pedal" },
+        { "n": 71, "label": "Parallel Path, Rig Spillover Off, DLY+REV Routing" }
+      ],
       "parameters": [
         { "n": 0, "label": "Tempo bpm" },
         { "n": 1, "label": "Rig Volume" },
@@ -44,6 +56,16 @@
     },
     {
       "id": "FIXED", "label": "Fixed FX", "page": 5, "scope": "rig",
+      "units": [
+        { "n": 0, "label": "Fixed Transpose" },
+        { "n": 5, "label": "Fixed Noise Gate" },
+        { "n": 10, "label": "Fixed Compressor" },
+        { "n": 15, "label": "Fixed Pure Booster" },
+        { "n": 20, "label": "Fixed Wah Wah" },
+        { "n": 25, "label": "Fixed Vintage Chorus" },
+        { "n": 35, "label": "Fixed Air Chorus" },
+        { "n": 40, "label": "Fixed Double Tracker" }
+      ],
       "parameters": [
         { "n": 1, "label": "Fixed Transpose On/Off", "switch": true },
         { "n": 6, "label": "Fixed Noise Gate On/Off", "switch": true },
@@ -69,6 +91,9 @@
     },
     {
       "id": "INPUT", "label": "Input", "page": 9, "scope": "rig",
+      "units": [
+        { "n": 0, "label": "Input Section" }
+      ],
       "parameters": [
         { "n": 3, "label": "Input Noise Gate Intensity" },
         { "n": 4, "label": "Clean Sense" },
@@ -77,6 +102,9 @@
     },
     {
       "id": "AMP", "label": "Amplifier", "page": 10, "scope": "rig",
+      "units": [
+        { "n": 0, "label": "Amplifier" }
+      ],
       "parameters": [
         { "n": 0, "label": "Amp Model", "min": 1, "max": 25 },
         { "n": 2, "label": "On/Off", "switch": true },
@@ -98,6 +126,9 @@
     },
     {
       "id": "EQ", "label": "Amplifier equalizer", "page": 11, "scope": "rig",
+      "units": [
+        { "n": 0, "label": "Amplifier Equalizer" }
+      ],
       "parameters": [
         { "n": 4, "label": "Bass" },
         { "n": 5, "label": "Middle" },
@@ -108,6 +139,9 @@
     },
     {
       "id": "CAB", "label": "Cabinet", "page": 12, "scope": "rig",
+      "units": [
+        { "n": 0, "label": "Cabinet" }
+      ],
       "parameters": [
         { "n": 2, "label": "On/Off", "switch": true },
         { "n": 4, "label": "High Shift" },
@@ -116,11 +150,26 @@
         { "n": 7, "label": "Pure Cabinet" },
         { "n": 8, "label": "KEMPER Kone Imprint Select", "min": 0, "max": 127 },
         { "n": 9, "label": "Low Cut" },
-        { "n": 10, "label": "High Cut" }
+        { "n": 10, "label": "High Cut" },
+        { "n": 11, "label": "Resonance Frequency" },
+        { "n": 12, "label": "Resonance Intensity" }
       ]
     },
     {
       "id": "OUTPUT", "label": "System / global", "page": 127, "scope": "global",
+      "units": [
+        { "n": 0, "label": "Output Volumes" },
+        { "n": 8, "label": "Monitor Cab. Off" },
+        { "n": 12, "label": "Output Equalizer and Filter" },
+        { "n": 32, "label": "Aux In Mixes" },
+        { "n": 36, "label": "Space" },
+        { "n": 38, "label": "KEMPER Kone" },
+        { "n": 44, "label": "Input Source" },
+        { "n": 50, "label": "Pure Cabinet" },
+        { "n": 52, "label": "Looper Volume" },
+        { "n": 53, "label": "Looper Location" },
+        { "n": 58, "label": "Aux >Mono" }
+      ],
       "parameters": [
         { "n": 0, "label": "Main Output Volume" },
         { "n": 1, "label": "Headphone Output Volume" },
@@ -157,6 +206,9 @@
       ]
     }
   ],
+  "moduleUnits": [
+    { "n": 0, "label": "Effect module" }
+  ],
   "moduleParameters": [
     { "n": 3, "label": "On/Off", "switch": true },
     { "n": 4, "label": "Mix" },
@@ -166,13 +218,13 @@
     { "n": 9, "label": "Wah Peak" },
     { "n": 10, "label": "Wah Pedal Range" },
     { "n": 12, "label": "Wah Pedal Mode", "min": 0, "max": 5 },
-    { "n": 13, "label": "Wah Touch Attack / KEMPER Fuzz Impedance LP" },
+    { "n": 13, "label": "Wah Touch Attack" },
     { "n": 14, "label": "Wah Touch Release" },
     { "n": 15, "label": "Wah Touch Boost / Delay Cross Feedback" },
     { "n": 16, "label": "Distortion Drive / Reverb Formant Mix" },
     { "n": 17, "label": "Distortion Tone / Reverb Mid Frequency" },
     { "n": 18, "label": "KEMPER Fuzz Octa / Compressor Intensity / Noise Gate Threshold / Auto Swell Compressor" },
-    { "n": 19, "label": "Compressor Attack / Legacy Delay Bandwidth / Legacy Reverb Bandwidth" },
+    { "n": 19, "label": "Compressor Attack / Legacy Delay Bandwidth / Legacy Reverb Bandwidth / KEMPER Fuzz Impedance LP at PROFILER Stage and Player" },
     { "n": 20, "label": "KEMPER Fuzz Transistor Shape / Modulation Rate / Auto Swell / Widener Tune" },
     { "n": 21, "label": "KEMPER Drive Definition / KEMPER Fuzz Transistor Tone / Modulation Depth / Micro Pitch Detune / Double Tracker Looseness / Widener Intensity" },
     { "n": 22, "label": "Modulation Feedback / Formant Reverb Vowel" },
@@ -212,9 +264,9 @@
     { "n": 58, "label": "Pitch Detune / Detune except Micro Pitch" },
     { "n": 60, "label": "Smooth Chords" },
     { "n": 61, "label": "Pure Tuning" },
-    { "n": 62, "label": "Voice 1 Interval / Quad Delay Voice 4 Interval" },
-    { "n": 63, "label": "Voice 2 Interval / Quad Delay Voice 3 Interval" },
-    { "n": 64, "label": "Key" },
+    { "n": 62, "label": "Voice 1 Interval / Quad Delay Voice 4 Interval", "min": 42, "max": 95 },
+    { "n": 63, "label": "Voice 2 Interval / Quad Delay Voice 3 Interval", "min": 42, "max": 95 },
+    { "n": 64, "label": "Key", "min": 0, "max": 11 },
     { "n": 65, "label": "Formant Shift Freeze" },
     { "n": 66, "label": "Formant Shift Offset" },
     { "n": 67, "label": "Equalizer Low Cut" },
@@ -241,16 +293,16 @@
     { "n": 88, "label": "Delay Panorama 1" },
     { "n": 89, "label": "Voice Pitch 2 / Crystal Pitch" },
     { "n": 90, "label": "Voice Pitch 1" },
-    { "n": 91, "label": "Voice 3 Interval" },
-    { "n": 92, "label": "Voice 4 Interval" },
+    { "n": 91, "label": "Quad Delay Voice 2 Interval", "min": 42, "max": 95 },
+    { "n": 92, "label": "Quad Delay Voice 1 Interval", "min": 42, "max": 95 },
     { "n": 93, "label": "Delay Feedback / Delay Feedback 1 / Reverb Decay Time" },
     { "n": 94, "label": "Infinity Feedback" },
     { "n": 95, "label": "Infinity" },
     { "n": 96, "label": "Feedback 2 / Feedback Serial / Reverb Low Boost / Echo Reverb Feedback / Ionosphere Reverb Buildup" },
     { "n": 97, "label": "Delay Feedback Sync" },
     { "n": 98, "label": "Delay Low Cut / Reverb Low Decay / Reverb Low Damp" },
-    { "n": 99, "label": "Delay High Cut / Reverb High Decay / Reverb High Damp / KEMPER Fuzz True Impedance at PROFILER Stage" },
-    { "n": 100, "label": "Delay Cut More / Equalizer Steep High / Full OC HP/LP / upper and lower effect loop at PROFILER Stage" },
+    { "n": 99, "label": "Delay High Cut / Reverb High Decay / Reverb High Damp" },
+    { "n": 100, "label": "Delay Cut More / Equalizer Steep High / Full OC HP/LP / upper and lower effect loop at PROFILER Stage / KEMPER Fuzz True Impedance at PROFILER Stage and Player" },
     { "n": 101, "label": "Modulation (delay and reverb effects)" },
     { "n": 102, "label": "Delay Chorus" },
     { "n": 103, "label": "Delay Flutter Intensity / Reverb Modulation (standard reverbs)" },

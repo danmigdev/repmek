@@ -12,6 +12,7 @@
   import {spec,catalog,modules,groups,byKey,fresh,effectName,effectControls,effectTypeControl,groupControls,allowedValue,demoState,emptyLibrary,validateLibrary,TAG,deviceModels,deviceModel} from './model.js';
   const LIBRARY_KEY='repmek.library.v2',LEGACY_LIBRARY_KEY='repmek.library.v1';
   const GRAPHIC_EQ=97;
+  const APP_VERSION=__APP_VERSION__;
   const device=new Device();
   let demo=$state(true),state=$state(demoState()),clock=$state(Date.now());
   let zoom=$state(DEFAULT_ZOOM);
@@ -351,7 +352,7 @@
         <section class="settings-card"><h3>What this editor covers</h3><p>{catalog.parameters.length} parameters across the rig, fixed effects, input, amplifier, cabinet, eight effect modules and global settings, as listed in {spec.source.title} ({spec.source.revision}). Each model supports the subset that matches its features, and a PROFILER Player the subset for its level; an address a device does not support simply stays unread.</p><p>Parameter edits change the current editing rig and are confirmed by reading the value back. Local snapshots store parameter values only; rigs and audio profiles stay on the PROFILER.</p><p class="caption">Hardware testing so far has only been possible on a PROFILER Player.</p></section>
       {/if}
     </main>
-    <footer class="app-footer"><span>REPMEK STUDIO <b>0.3</b></span><span>{demo?'DEMO SESSION · NO DEVICE MESSAGES':online?'LIVE SESSION · FRESH DATA':'NO FRESH DEVICE DATA'}</span><div class="zoom-control"><button aria-label="Zoom out" disabled={zoom<=50} onclick={()=>zoom=normalizeZoom(zoom-5)}>−</button><label>Zoom<select aria-label="Interface zoom" bind:value={zoom}>{#each Array.from({length:21},(_,i)=>50+i*5) as z}<option value={z}>{z}%</option>{/each}</select></label><button aria-label="Zoom in" disabled={zoom>=150} onclick={()=>zoom=normalizeZoom(zoom+5)}>+</button><button aria-label="Reset interface zoom" onclick={()=>zoom=DEFAULT_ZOOM}>Reset</button></div><button onclick={()=>view='settings'}>Session details</button></footer>
+    <footer class="app-footer"><span>REPMEK STUDIO <b data-testid="version">{APP_VERSION}</b></span><span>{demo?'DEMO SESSION · NO DEVICE MESSAGES':online?'LIVE SESSION · FRESH DATA':'NO FRESH DEVICE DATA'}</span><div class="zoom-control"><button aria-label="Zoom out" disabled={zoom<=50} onclick={()=>zoom=normalizeZoom(zoom-5)}>−</button><label>Zoom<select aria-label="Interface zoom" bind:value={zoom}>{#each Array.from({length:21},(_,i)=>50+i*5) as z}<option value={z}>{z}%</option>{/each}</select></label><button aria-label="Zoom in" disabled={zoom>=150} onclick={()=>zoom=normalizeZoom(zoom+5)}>+</button><button aria-label="Reset interface zoom" onclick={()=>zoom=DEFAULT_ZOOM}>Reset</button></div><button onclick={()=>view='settings'}>Session details</button></footer>
   </div>
 </div>
 
