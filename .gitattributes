@@ -1,0 +1,12 @@
+* text=auto
+
+# Shell scripts must keep LF endings on every system.
+.githooks/* text eol=lf
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+
+*.png binary
+*.ico binary
+*.icns binary
+*.jar binary

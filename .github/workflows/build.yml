@@ -1,0 +1,162 @@
+name: Build
+
+# Pull requests and pushes to main are tested on Linux, the quickest runner.
+# A version tag (v*) builds the Windows, Android and macOS apps and publishes
+# them together as one release; a release is created only if all three built.
+# A manual run builds the same three apps without releasing them.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Superseded test runs of the same pull request are cancelled. Runs on main,
+# on tags, and manual runs are never cancelled by a later one.
+concurrency:
+  group: build-${{ github.event_name }}-${{ github.ref }}-${{ github.event_name == 'pull_request' && 'pr' || github.run_id }}
+  cancel-in-progress: true
+
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install ALSA headers for the MIDI library
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: cargo test -p repmek-core --locked
+      - name: The tag must match the version in the project files
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: node tools/check-version.mjs "$GITHUB_REF_NAME"
+
+  desktop:
+    name: Package (${{ matrix.name }})
+    needs: test
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            id: windows
+            os: windows-latest
+            rust-targets: ''
+            args: --bundles nsis
+            files: |
+              target/release/repmek.exe
+              target/release/bundle/nsis/*.exe
+          - name: macOS
+            id: macos
+            os: macos-latest
+            rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
+            # One app for Apple Silicon and Intel Macs.
+            args: --target universal-apple-darwin --bundles app,dmg
+            files: target/universal-apple-darwin/release/bundle/dmg/*.dmg
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-targets }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.id }}
+      - run: npm ci
+      - run: cargo test -p repmek-core --locked
+      - run: npm run tauri -- build ${{ matrix.args }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repmek-${{ matrix.id }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+  android:
+    name: Package (Android)
+    needs: test
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          # 64-bit and 32-bit ARM cover phones and tablets.
+          targets: aarch64-linux-android,armv7-linux-androideabi
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: android
+      - name: Use the NDK installed on the runner
+        run: echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: Install the release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+            printf 'storeFile=%s\npassword=%s\nkeyAlias=%s\n' "$RUNNER_TEMP/release.jks" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" > src-tauri/gen/android/keystore.properties
+            echo "APK_SUFFIX=" >> "$GITHUB_ENV"
+          elif [ "${GITHUB_REF#refs/tags/v}" != "$GITHUB_REF" ]; then
+            echo "::error::A release needs the ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS secrets. An unsigned APK cannot be installed."
+            exit 1
+          else
+            echo "::warning::Android signing secrets are not set. This manual run builds an unsigned APK that cannot be installed."
+            echo "APK_SUFFIX=-unsigned" >> "$GITHUB_ENV"
+          fi
+      - run: npm run tauri -- android build --apk --target aarch64 armv7
+      - name: Name the APK after the version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          mkdir -p out
+          cp "src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release${APK_SUFFIX}.apk" "out/Repmek_${version}_android${APK_SUFFIX}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repmek-android
+          path: out/*.apk
+          if-no-files-found: error
+
+  release:
+    name: Release
+    needs: [desktop, android]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Publish the release with all three apps
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          find artifacts -type f -print0 | xargs -0 gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Repmek $GITHUB_REF_NAME"
